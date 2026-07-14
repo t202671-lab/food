@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교급식 정책 선도학교 스마트 도우미</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-2 rounded-full text-emerald-600 flex items-center justify-center w-10 h-10 shadow-inner">
+                    <i class="fa-solid fa-leaf text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">학교급식 정책 선도학교</h1>
+                    <p class="text-xs text-emerald-100">그린&탄소중립 식생활 교육 플랫폼</p>
+                </div>
+            </div>
+            
+            <!-- School Name Settings -->
+            <div class="flex items-center gap-2 bg-emerald-700/50 px-3 py-1.5 rounded-lg border border-emerald-500/30">
+                <i class="fa-solid fa-school text-emerald-200"></i>
+                <input type="text" id="school-name-input" value="행복초등학교" onchange="updateSchoolName(this.value)" class="bg-transparent text-white font-medium focus:outline-none border-b border-dashed border-emerald-300 w-32 text-center text-sm" placeholder="학교명 입력">
+                <span class="text-xs text-emerald-200">영양교사실</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-emerald-700 border-t border-emerald-800">
+            <div class="max-w-7xl mx-auto px-2 flex justify-around sm:justify-start gap-1 sm:gap-4 overflow-x-auto">
+                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-white text-white flex items-center gap-2 whitespace-nowrap" id="tab-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> 대시보드
+                </button>
+                <button onclick="switchTab('calculator')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white hover:border-emerald-300 flex items-center gap-2 whitespace-nowrap" id="tab-calculator">
+                    <i class="fa-solid fa-calculator"></i> 탄소·잔반 계산기
+                </button>
+                <button onclick="switchTab('quiz')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white hover:border-emerald-300 flex items-center gap-2 whitespace-nowrap" id="tab-quiz">
+                    <i class="fa-solid fa-gamepad"></i> 영양·그린 퀴즈
+                </button>
+                <button onclick="switchTab('board')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white hover:border-emerald-300 flex items-center gap-2 whitespace-nowrap" id="tab-board">
+                    <i class="fa-solid fa-comments"></i> 급식 소통 보드
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6">
+        
+        <!-- ================= TAB: DASHBOARD ================= -->
+        <div id="content-dashboard" class="tab-content active space-y-6">
+            <!-- Summary Banner -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="bg-emerald-400/30 text-emerald-100 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-300/30 uppercase tracking-wider">2026학년도 지정</span>
+                    <h2 class="text-2xl font-black mt-2"><span class="school-name-display">행복초등학교</span> 친환경·저탄소 급식 선도관</h2>
+                    <p class="text-emerald-100 text-sm mt-1">우리 학교는 건강하고 지속 가능한 식습관 형성을 위해 앞장서고 있습니다.</p>
+                </div>
+                <div class="flex gap-3">
+                    <div class="bg-white/10 backdrop-blur px-4 py-3 rounded-xl border border-white/10 text-center min-w-[100px]">
+                        <p class="text-xs text-emerald-200">누적 탄소 저감량</p>
+                        <p class="text-xl font-bold mt-0.5" id="total-co2-saved">1,420 kg</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur px-4 py-3 rounded-xl border border-white/10 text-center min-w-[100px]">
+                        <p class="text-xs text-emerald-200">선도학교 평가</p>
+                        <p class="text-xl font-bold mt-0.5 text-yellow-300">우수 🌟</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Indicators Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- KPI 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="bg-emerald-100 text-emerald-600 p-4 rounded-xl">
+                        <i class="fa-solid fa-leaf text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">초록급식(저탄소식단) 비율</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">월 4회 운영 <span class="text-xs text-emerald-600 font-normal">(목표 달성!)</span></p>
+                        <p class="text-xs text-slate-400 mt-0.5">대체육 및 채식 식단 활성화</p>
+                    </div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="bg-amber-100 text-amber-600 p-4 rounded-xl">
+                        <i class="fa-solid fa-dumpster text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">인당 평균 잔반 배출량</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">45g <span class="text-xs text-emerald-600 font-normal">(-15% 감소)</span></p>
+                        <p class="text-xs text-slate-400 mt-0.5">전년 동월(53g) 대비 대폭 절감</p>
+                    </div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div class="bg-blue-100 text-blue-600 p-4 rounded-xl">
+                        <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">학생 식생활 교육 참여율</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">92% <span class="text-xs text-blue-600 font-normal">(전교생 기준)</span></p>
+                        <p class="text-xs text-slate-400 mt-0.5">퀴즈 및 로컬푸드 체험 참여</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphs and Management Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Graph 1: Residual reduction trends -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-800 text-base"><i class="fa-solid fa-chart-bar text-emerald-500 mr-1"></i> 월별 평균 잔반량 추이 (인당)</h3>
+                        <span class="text-xs text-slate-400">단위: g/명</span>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="chart-waste-trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Admin Action Box -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base mb-2"><i class="fa-solid fa-bullhorn text-emerald-500 mr-1"></i> 오늘의 선도학교 정책 알림</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                            이번 주는 <strong class="text-emerald-600">"잔반 Zero, 지구 Hero"</strong> 주간입니다. 잔반을 남기지 않은 학생에게는 영양교사실에서 귀여운 환경 실천 스티커를 배부하고 있습니다. 각 교실에서는 급식 지도 시 적극 활용해 주시기 바랍니다.
+                        </p>
+                        
+                        <!-- Policy Settings Info -->
+                        <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100 space-y-2">
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider">주요 중점 과제</h4>
+                            <ul class="text-xs text-emerald-700 space-y-1.5 list-disc pl-4">
+                                <li><strong>지역 친환경 우수 농산물</strong> 사용 비중 65% 이상 달성</li>
+                                <li>전통 식문화와 연계한 <strong>'전통 장류 체험 급식의 날'</strong> 지정</li>
+                                <li>학생 자치회 연계 <strong>'급식 모니터링단'</strong> 활성화</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
+                        <span>최종 업데이트: 2026. 07. 14</span>
+                        <button onclick="showToast('선도학교 보고서 양식이 다운로드 되었습니다. (가상)')" class="text-emerald-600 hover:underline font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-file-arrow-down"></i> 교육청 제출용 실적 보고서 양식
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: CALCULATOR ================= -->
+        <div id="content-calculator" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-4xl mx-auto">
+                <div class="text-center max-w-xl mx-auto mb-8">
+                    <h2 class="text-2xl font-bold text-slate-800"><i class="fa-solid fa-calculator text-emerald-600 mr-2"></i>잔반 & 탄소 발자국 계산기</h2>
+                    <p class="text-slate-500 text-sm mt-1">버려지는 급식 잔반의 무게를 입력하면, 온실가스 배출량과 이를 정화하기 위해 심어야 하는 소나무 수로 환산하여 환경적 가치를 일깨워 줍니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Calculator Inputs -->
+                    <div class="space-y-6 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <h3 class="font-bold text-slate-700 text-sm border-b pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-emerald-500"></i> 잔반 데이터 입력
+                        </h3>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-2">계산 기준 선택</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setCalcMode('class')" id="btn-mode-class" class="py-2.5 px-4 text-xs font-bold rounded-lg border bg-emerald-600 text-white border-emerald-600 shadow-sm transition">
+                                    <i class="fa-solid fa-users mr-1"></i> 학급 단위 (반)
+                                </button>
+                                <button onclick="setCalcMode('student')" id="btn-mode-student" class="py-2.5 px-4 text-xs font-bold rounded-lg border bg-white text-slate-600 border-slate-200 hover:bg-slate-100 transition">
+                                    <i class="fa-solid fa-user mr-1"></i> 개별 학생 단위
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="waste-input" class="block text-xs font-semibold text-slate-500 uppercase mb-2" id="input-label">오늘 남긴 잔반량 (kg)</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <input type="number" id="waste-input" step="0.1" min="0" value="3.5" class="w-full pl-4 pr-12 py-3 bg-white border border-slate-200 rounded-lg text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0.0">
+                                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-bold text-sm" id="unit-indicator">kg</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2" id="calc-tip">* 일반적인 초등학교 1개 반 일일 평균 잔반량은 약 3~5kg 정도입니다.</p>
+                        </div>
+
+                        <button onclick="calculateCarbon()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-lg transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 친환경 가치 환산하기
+                        </button>
+                    </div>
+
+                    <!-- Calculator Results -->
+                    <div class="flex flex-col justify-between space-y-6">
+                        <div class="bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 flex-grow flex flex-col justify-center">
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider text-center mb-4">지구에 미치는 영향 분석</h4>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white p-4 rounded-xl border border-emerald-100 text-center shadow-sm">
+                                    <div class="text-rose-500 mb-1"><i class="fa-solid fa-cloud-showers-water text-xl"></i></div>
+                                    <p class="text-xs text-slate-500">이산화탄소($CO_2$) 배출</p>
+                                    <p class="text-lg font-black text-slate-800 mt-1" id="res-co2">5.74 kg</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-100 text-center shadow-sm">
+                                    <div class="text-amber-500 mb-1"><i class="fa-solid fa-sack-dollar text-xl"></i></div>
+                                    <p class="text-xs text-slate-500">처리 수수료 낭비</p>
+                                    <p class="text-lg font-black text-slate-800 mt-1" id="res-cost">700 원</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-100 text-center shadow-sm col-span-2">
+                                    <div class="text-emerald-500 mb-1"><i class="fa-solid fa-tree text-xl animate-bounce"></i></div>
+                                    <p class="text-xs text-slate-500">잔반을 <strong>전부 비웠을 때</strong> 지키는 소나무 수</p>
+                                    <p class="text-xl font-black text-emerald-700 mt-1" id="res-tree">소나무 0.63그루 효과</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">(소나무 1그루 연간 $CO_2$ 흡수량 9.1kg 기준)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Badge Section -->
+                        <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-100 flex items-center gap-3">
+                            <div class="bg-yellow-400 text-white p-3 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-award text-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-yellow-800">그린 히어로 추천 실천 행동</h5>
+                                <p class="text-[11px] text-yellow-700 mt-0.5">내가 먹을 수 있는 양만큼만 '적당히' 자율 배식대 이용하기!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carbon Equivalency Table (Edu content) -->
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3"><i class="fa-solid fa-circle-info text-emerald-500 mr-1"></i> 영양선생님이 알려주는 푸드마일과 탄소 상식</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-500 leading-relaxed">
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <strong class="text-slate-700 block mb-1">푸드 마일리지란?</strong>
+                            식품이 생산자로부터 소비자의 식탁에 이르기까지 이동하는 거리와 이동 수송량을 계산한 수치로, 로컬푸드를 사용하면 탄소 배출량을 크게 줄일 수 있습니다.
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <strong class="text-slate-700 block mb-1">잔반 1kg의 탄소 환산 기준</strong>
+                            음식물 쓰레기 1kg 배출 시 약 1.64kg의 이산화탄소가 방출되며, 이는 승용차로 5.8km를 주행할 때 발생하는 이산화탄소량과 동일합니다.
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <strong class="text-slate-700 block mb-1">저탄소 초록급식의 힘</strong>
+                            육류 위주 식단 대신 일주일에 한 번 대체육이나 채식 급식을 진행하면, 인당 연간 약 156kg의 탄소 배출을 예방할 수 있습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: QUIZ ================= -->
+        <div id="content-quiz" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-2xl mx-auto">
+                
+                <!-- Quiz Screen 1: Intro -->
+                <div id="quiz-intro" class="text-center py-8 space-y-6">
+                    <div class="inline-block bg-emerald-100 text-emerald-600 p-4 rounded-full text-4xl mb-2 animate-bounce">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </div>
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">환경과 건강을 지키는 퀴즈</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-3">달려라! 그린 푸드 퀴즈왕</h2>
+                        <p class="text-slate-500 text-sm mt-1">식습관도 지키고 지구도 살리는 재미있는 상식 퀴즈입니다.<br>5문제를 모두 맞추고 '그린 푸드마스터' 상장을 획득해 보세요!</p>
+                    </div>
+
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-left max-w-md mx-auto text-xs space-y-2">
+                        <p class="font-bold text-emerald-800"><i class="fa-solid fa-star mr-1"></i> 게임 참여 방법</p>
+                        <p class="text-emerald-700">1. 총 5문제가 연속으로 출제됩니다.</p>
+                        <p class="text-emerald-700">2. 알맞은 보기를 선택하면 즉시 정답 여부와 해설을 보여줍니다.</p>
+                        <p class="text-emerald-700">3. 100점을 획득하면 모바일 상장이 출력됩니다!</p>
+                    </div>
+
+                    <button onclick="startQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition shadow-md text-base">
+                        퀴즈 시작하기 <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Quiz Screen 2: Active Question -->
+                <div id="quiz-play" class="hidden space-y-6">
+                    <!-- Progress Bar -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs text-slate-400 mb-2">
+                            <span class="font-bold text-emerald-600" id="quiz-progress-text">문제 1 / 5</span>
+                            <span id="quiz-score-text">점수: 0점</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5">
+                            <div class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" id="quiz-progress-bar" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md" id="quiz-category">카테고리</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-3 leading-relaxed" id="quiz-question">질문 내용이 여기에 들어갑니다.</h3>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 gap-3" id="quiz-options">
+                        <!-- Option buttons are dynamically generated in JS -->
+                    </div>
+
+                    <!-- Feedback Box (Hidden initially) -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-xl border space-y-2 transition-all duration-300">
+                        <div class="flex items-center gap-2 font-bold" id="feedback-title">
+                            <i class="fa-solid"></i> <span>정답 여부</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed" id="feedback-desc">설명이 여기에 나타납니다.</p>
+                        <button onclick="nextQuestion()" class="w-full mt-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg text-sm transition">
+                            다음 문제로 가기 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Screen 3: Results / Certificate -->
+                <div id="quiz-result" class="hidden text-center py-6 space-y-6">
+                    <div class="inline-block bg-yellow-100 text-yellow-500 p-5 rounded-full text-5xl mb-2">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">퀴즈 결과</h2>
+                        <p class="text-slate-500 text-sm mt-1" id="quiz-result-summary">축하합니다! 5문제 중 5문제를 모두 맞췄습니다.</p>
+                    </div>
+
+                    <!-- Styled Certificate Box -->
+                    <div class="bg-amber-50/70 border-4 border-amber-200 p-6 sm:p-8 rounded-3xl max-w-md mx-auto text-center space-y-4 shadow-md relative overflow-hidden" id="certificate-box">
+                        <div class="absolute top-0 right-0 transform translate-x-8 -translate-y-8 bg-amber-300/20 w-32 h-32 rounded-full"></div>
+                        <div class="absolute bottom-0 left-0 transform -translate-x-8 translate-y-8 bg-amber-300/20 w-32 h-32 rounded-full"></div>
+
+                        <span class="text-xs font-bold text-amber-800 tracking-widest border-b border-amber-300 pb-1">CERTIFICATE</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2">그린 푸드마스터 상장</h3>
+                        
+                        <p class="text-sm text-slate-700 leading-relaxed mt-4">
+                            위 사람은 학교급식 선도학교가 주관하는 탄소중립 식생활 퀴즈에서 우수한 성적으로 통과하여, 지구 환경을 지키는 <strong>그린 푸드 히어로</strong>로 임명되었기에 이 상장을 수여합니다.
+                        </p>
+
+                        <div class="pt-4 border-t border-dashed border-amber-300 flex justify-between items-center text-xs text-amber-900">
+                            <span id="cert-date">2026년 07월 14일</span>
+                            <span class="font-bold"><span class="school-name-display">행복초등학교</span> 영양교사</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 justify-center max-w-md mx-auto">
+                        <button onclick="resetQuiz()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm transition">
+                            <i class="fa-solid fa-rotate-left"></i> 다시 도전하기
+                        </button>
+                        <button onclick="showToast('상장이 보관함에 저장되었습니다. (가상)')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-sm">
+                            <i class="fa-solid fa-download"></i> 상장 저장하기
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= TAB: BOARD ================= -->
+        <div id="content-board" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-comments text-emerald-600"></i> 그린 급식 제안 & 소통방
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">학생, 학부모, 선생님이 함께 나누는 저탄소 영양 급식 아이디어 공간입니다.</p>
+                    </div>
+                    <!-- Write Toggle Button -->
+                    <button onclick="toggleWriteForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 px-4 rounded-lg transition shadow-sm flex items-center gap-1.5 self-start sm:self-center">
+                        <i class="fa-solid fa-pen"></i> 아이디어 작성하기
+                    </button>
+                </div>
+
+                <!-- Write Form (Collapsible) -->
+                <div id="write-form-container" class="hidden bg-slate-50 p-5 rounded-2xl border border-slate-100 mb-6 space-y-4">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase">📝 새로운 의견 등록</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="board-writer" class="block text-xs font-semibold text-slate-500 mb-1">작성자 닉네임</label>
+                            <input type="text" id="board-writer" class="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="예: 5학년그린이, 급식러버">
+                        </div>
+                        <div>
+                            <label for="board-category" class="block text-xs font-semibold text-slate-500 mb-1">카테고리</label>
+                            <select id="board-category" class="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-600">
+                                <option value="저탄소식단">🌱 저탄소 식단 추천</option>
+                                <option value="잔반아이디어">🗑️ 잔반 줄이기 아이디어</option>
+                                <option value="기타제안">💡 기타 선도학교 정책 건의</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="board-content" class="block text-xs font-semibold text-slate-500 mb-1">내용</label>
+                        <textarea id="board-content" rows="3" class="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="급식 정책 선도학교 발전을 위한 반짝이는 아이디어를 남겨주세요!"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 text-xs">
+                        <button onclick="toggleWriteForm()" class="px-4 py-2 bg-slate-200 text-slate-600 rounded-lg font-bold hover:bg-slate-300 transition">취소</button>
+                        <button onclick="submitBoardPost()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg font-bold hover:bg-emerald-700 transition">등록하기</button>
+                    </div>
+                </div>
+
+                <!-- Posts List -->
+                <div class="space-y-4" id="board-posts-container">
+                    <!-- Posts will be generated here by JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 text-xs py-8 border-t border-slate-700 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-3">
+            <p class="font-bold text-slate-300">🏫 <span class="school-name-display">행복초등학교</span> 친환경·안심 급식 파트너십</p>
+            <p>본 플랫폼은 교육청 지정 학교급식 정책 선도학교의 환경 친화적 영양 식생활 지도 및 기후 위기 극복 실천 교육을 돕기 위해 개발된 웹앱입니다.</p>
+            <p class="text-slate-500">© 2026 School Meal Policy Leading Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Toast / Dialog Notification -->
+    <div id="custom-toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 z-50 text-xs">
+        <div class="bg-emerald-500 text-white p-1 rounded-full"><i class="fa-solid fa-check text-xs"></i></div>
+        <span id="toast-message">알림 메시지</span>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Global State & Mock Data
+        const state = {
+            schoolName: "행복초등학교",
+            calcMode: "class", // 'class' or 'student'
+            posts: [
+                {
+                    id: 1,
+                    writer: "건강지킴이",
+                    role: "영양교사 🌟",
+                    category: "저탄소식단",
+                    content: "다음 주 수요일은 '채식 급식의 날'로 대체육을 이용한 두부 스테이크와 우리밀 파스타가 준비될 예정입니다. 학생들의 참신한 의견도 적극 반영하겠습니다!",
+                    date: "2026-07-14",
+                    likes: 18,
+                    liked: false
+                },
+                {
+                    id: 2,
+                    writer: "지구수호대장",
+                    role: "6학년 2반",
+                    category: "잔반아이디어",
+                    content: "우리 반에서는 다 먹은 학생들 책상에 '초록스티커'를 붙여주는 놀이식 캠페인을 하고 있는데, 잔반량이 눈에 띄게 줄었어요. 학교 차원에서 왕중왕전을 열면 좋겠어요!",
+                    date: "2026-07-13",
+                    likes: 12,
+                    liked: false
+                },
+                {
+                    id: 3,
+                    writer: "새싹어머니",
+                    role: "학부모",
+                    category: "기타제안",
+                    content: "급식 사진과 탄소 발자국 절감 수치가 학교 알리미 앱이나 웹앱 대시보드에 매일 올라오는 것을 보니, 아이와 저녁에 환경에 대해 이야기 나누기 참 유용하네요. 선도학교 운영 최고입니다!",
+                    date: "2026-07-11",
+                    likes: 8,
+                    liked: false
+                }
+            ]
+        };
+
+        // Quiz State
+        const quizData = {
+            currentQuestionIdx: 0,
+            score: 0,
+            questions: [
+                {
+                    category: "탄소 중립",
+                    question: "다음 중 식생활에서 지구 온실가스를 배출을 가장 많이 줄일 수 있는 바람직한 방법은 무엇일까요?",
+                    options: [
+                        "장거리 수입 농산물(외국 과일 등) 자주 사 먹기",
+                        "가까운 지역에서 자란 로컬푸드와 채식 위주 식단 선택하기",
+                        "매 한 끼마다 고기를 듬뿍 남겨서 버리기",
+                        "일회용 종이컵과 포장 용기를 대량으로 사용하기"
+                    ],
+                    answerIdx: 1,
+                    explanation: "장거리 이동을 거치지 않는 '로컬푸드(지역농산물)'와 채식 중심 식단은 이송 과정의 탄소 배출량을 현저히 감소시킵니다."
+                },
+                {
+                    category: "전통 식생활",
+                    question: "우리나라의 '김치', '된장', '간장' 등은 세계적으로 건강함과 우수성을 인정받는 전통 음식군입니다. 어떤 과학 원리가 들어있을까요?",
+                    options: [
+                        "식품을 급속으로 얼리는 냉동 원리",
+                        "유익한 균을 증식시켜 맛과 보존성을 높이는 발효 원리",
+                        "설탕에 바짝 졸여서 단맛을 내는 당화 원리",
+                        "합성 보존료를 다량 첨가하는 화학 원리"
+                    ],
+                    answerIdx: 1,
+                    explanation: "우리 선조들의 지혜가 담긴 슬로푸드의 핵심은 미생물의 '발효'작용입니다. 이는 장 건강과 면역력을 대폭 높여줍니다."
+                },
+                {
+                    category: "영양 상식",
+                    question: "음식의 신호등에서 '초록색 식품군'으로 불리며 우리 몸의 면역력을 키우고, 변비를 예방하며 노폐물을 청소해 주는 영양소가 듬뿍 든 음식은 무엇일까요?",
+                    options: [
+                        "햄버거, 피자, 감자튀김",
+                        "채소, 과일, 해조류(미역, 다시마 등)",
+                        "콜라, 사이다 등의 탄산음료",
+                        "마시멜로와 사탕"
+                    ],
+                    answerIdx: 1,
+                    explanation: "채소와 해조류 등에 풍부한 식이섬유와 비타민, 미네랄은 우리 몸의 조절 작용과 면역을 돕는 필수적인 영양 보석입니다."
+                },
+                {
+                    category: "친환경 급식",
+                    question: "학교급식에서 제공되는 친환경 인증 마크 중 농약과 화학비료를 전혀 사용하지 않고 자연 그대로 건강하게 재배한 농산물에 붙여지는 마크는?",
+                    options: [
+                        "무농약 농산물 마크",
+                        "GAP(농산물우수관리) 마크",
+                        "유기농 농산물 마크",
+                        "고단백 마크"
+                    ],
+                    answerIdx: 2,
+                    explanation: "화학비료와 유기합성농약을 일체 사용하지 않는 최상위 친환경 농산물 인증이 바로 '유기농 농산물' 마크입니다."
+                },
+                {
+                    category: "식량 위기",
+                    question: "우리가 급식을 먹을 때 먹을 만큼만 식판에 담아 '잔반(남는 음식물)'을 전혀 남기지 않는 생활은 어떤 이로움이 있을까요?",
+                    options: [
+                        "온실가스를 줄이고 음식물 처리 비용을 아껴 지구를 구한다",
+                        "선생님께 혼만 나지 않을 뿐 아무 효과도 없다",
+                        "오히려 음식물 쓰레기 처리 업체의 이익을 방해한다",
+                        "아무런 환경적 차이를 만들지 못한다"
+                    ],
+                    answerIdx: 0,
+                    explanation: "잔반 제로는 음식물 쓰레기를 처리하는 과정의 에너지와 환경적 부작용을 원천 차단하여 실질적으로 탄소 중립을 견인합니다."
+                }
+            ]
+        };
+
+        // Initialize Charts and Features on Load
+        window.onload = function() {
+            initCharts();
+            renderBoard();
+            
+            // Set Today's Date on Certificate
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('cert-date').innerText = `${year}년 ${month}월 ${day}일`;
+        };
+
+        // Navigation Switch Tab
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Show selected content
+            document.getElementById(`content-${tabId}`).classList.add('active');
+
+            // Reset tab styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-white', 'text-white');
+                btn.classList.add('border-transparent', 'text-emerald-100');
+            });
+            // Highlight selected tab
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-emerald-100');
+            activeBtn.classList.add('border-white', 'text-white');
+
+            // Trigger chart resize if navigating to dashboard
+            if (tabId === 'dashboard') {
+                setTimeout(() => {
+                    if (window.wasteChart) window.wasteChart.resize();
+                }, 100);
+            }
+        }
+
+        // Global Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('custom-toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Update School Name
+        function updateSchoolName(newName) {
+            if(!newName.trim()) newName = "선도학교";
+            state.schoolName = newName;
+            document.querySelectorAll('.school-name-display').forEach(el => {
+                el.innerText = newName;
+            });
+            showToast(`기준 학교명이 [${newName}](으)로 업데이트 되었습니다.`);
+        }
+
+        // ================= CHART FUNCTIONALITY =================
+        function initCharts() {
+            const ctx = document.getElementById('chart-waste-trend').getContext('2d');
+            
+            window.wasteChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['3월', '4월', '5월', '6월', '7월(현재)'],
+                    datasets: [
+                        {
+                            label: '전년도 월평균 잔반 (g/명)',
+                            data: [62, 58, 60, 55, 53],
+                            backgroundColor: 'rgba(203, 213, 225, 0.7)', // slate-300
+                            borderRadius: 6
+                        },
+                        {
+                            label: '올해(선도학교) 잔반 (g/명)',
+                            data: [55, 49, 42, 38, 35],
+                            backgroundColor: 'rgba(16, 185, 129, 0.9)', // emerald-500
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, family: 'Noto Sans KR' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ================= CALCULATOR FUNCTIONALITY =================
+        function setCalcMode(mode) {
+            state.calcMode = mode;
+            const btnClass = document.getElementById('btn-mode-class');
+            const btnStudent = document.getElementById('btn-mode-student');
+            const label = document.getElementById('input-label');
+            const wasteInput = document.getElementById('waste-input');
+            const tip = document.getElementById('calc-tip');
+
+            if (mode === 'class') {
+                btnClass.className = "py-2.5 px-4 text-xs font-bold rounded-lg border bg-emerald-600 text-white border-emerald-600 shadow-sm transition";
+                btnStudent.className = "py-2.5 px-4 text-xs font-bold rounded-lg border bg-white text-slate-600 border-slate-200 hover:bg-slate-100 transition";
+                label.innerText = "오늘 남긴 학급 잔반량 (kg)";
+                wasteInput.value = "3.5";
+                tip.innerText = "* 일반적인 초등학교 1개 반 일일 평균 잔반량은 약 3~5kg 정도입니다.";
+            } else {
+                btnClass.className = "py-2.5 px-4 text-xs font-bold rounded-lg border bg-white text-slate-600 border-slate-200 hover:bg-slate-100 transition";
+                btnStudent.className = "py-2.5 px-4 text-xs font-bold rounded-lg border bg-emerald-600 text-white border-emerald-600 shadow-sm transition";
+                label.innerText = "오늘 남긴 내 식판 잔반량 (g)";
+                wasteInput.value = "80";
+                tip.innerText = "* 평균 초등학생 1인 식판 잔반량은 약 50~100g 내외입니다.";
+            }
+        }
+
+        function calculateCarbon() {
+            const rawValue = parseFloat(document.getElementById('waste-input').value);
+            if (isNaN(rawValue) || rawValue < 0) {
+                showToast("올바른 잔반 무게 데이터를 입력해주세요!");
+                return;
+            }
+
+            let wasteKg = rawValue;
+            if (state.calcMode === 'student') {
+                // convert g to kg
+                wasteKg = rawValue / 1000;
+            }
+
+            // Calculations based on official carbon factors
+            // 1kg waste ≈ 1.64kg CO2 emission
+            // Food waste processing fee ≈ Approx. 200 KRW per kg
+            // 1 Pine tree absorbs 9.1kg CO2 per year
+            const co2Emission = (wasteKg * 1.64).toFixed(2);
+            const wasteCost = Math.round(wasteKg * 200);
+            const pineTreeValue = (wasteKg * 1.64 / 9.1).toFixed(2);
+
+            // Display Results
+            document.getElementById('res-co2').innerText = `${co2Emission} kg`;
+            document.getElementById('res-cost').innerText = `${wasteCost.toLocaleString()} 원`;
+            document.getElementById('res-tree').innerHTML = `소나무 <strong class="text-emerald-600 text-2xl">${pineTreeValue}</strong>그루 식재 효과`;
+
+            showToast("친환경 탄소 발자국 계산이 성공적으로 완료되었습니다!");
+        }
+
+        // ================= QUIZ FUNCTIONALITY =================
+        function startQuiz() {
+            quizData.currentQuestionIdx = 0;
+            quizData.score = 0;
+            
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-play').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const currentQ = quizData.questions[quizData.currentQuestionIdx];
+            
+            // Progress Update
+            const total = quizData.questions.length;
+            const progressPercent = ((quizData.currentQuestionIdx + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('quiz-progress-text').innerText = `문제 ${quizData.currentQuestionIdx + 1} / ${total}`;
+            document.getElementById('quiz-score-text').innerText = `점수: ${quizData.score}점`;
+
+            // Content Update
+            document.getElementById('quiz-category').innerText = currentQ.category;
+            document.getElementById('quiz-question').innerText = currentQ.question;
+
+            // Generate Options
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            // Hide feedback panel
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 p-4 rounded-xl text-xs sm:text-sm font-medium transition flex items-start gap-3 text-slate-700 shadow-sm";
+                btn.innerHTML = `<span class="bg-slate-100 text-slate-600 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0">${idx+1}</span> <span>${opt}</span>`;
+                btn.onclick = () => submitAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function submitAnswer(selectedIdx, clickedBtn) {
+            const currentQ = quizData.questions[quizData.currentQuestionIdx];
+            const optionsContainer = document.getElementById('quiz-options');
+            
+            // Disable all buttons to prevent double-clicking
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (selectedIdx === currentQ.answerIdx) {
+                // Correct Answer
+                quizData.score += 20;
+                clickedBtn.classList.remove('bg-white', 'hover:bg-emerald-50', 'border-slate-200');
+                clickedBtn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                
+                feedbackBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 space-y-1.5";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i> 정답입니다! 아주 훌륭해요!`;
+            } else {
+                // Wrong Answer
+                clickedBtn.classList.remove('bg-white', 'hover:bg-emerald-50', 'border-slate-200');
+                clickedBtn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                
+                // Highlight correct one
+                const correctBtn = optionsContainer.children[currentQ.answerIdx];
+                correctBtn.classList.remove('bg-white', 'hover:bg-emerald-50');
+                correctBtn.classList.add('bg-emerald-50', 'border-emerald-300');
+
+                feedbackBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 space-y-1.5";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i> 아쉬워요, 오답입니다.`;
+            }
+
+            feedbackDesc.innerText = currentQ.explanation;
+            document.getElementById('quiz-score-text').innerText = `점수: ${quizData.score}점`;
+        }
+
+        function nextQuestion() {
+            if (quizData.currentQuestionIdx < quizData.questions.length - 1) {
+                quizData.currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-play').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            const score = quizData.score;
+            const summary = document.getElementById('quiz-result-summary');
+            const certBox = document.getElementById('certificate-box');
+
+            if (score === 100) {
+                summary.innerHTML = `축하합니다! <strong>완벽해요! 100점 만점</strong>을 달성하여 <strong class="text-emerald-600">그린 푸드마스터 상장</strong>을 획득했습니다.`;
+                certBox.classList.remove('hidden');
+            } else {
+                summary.innerHTML = `수고하셨습니다! 총점 <strong>${score}점</strong>입니다. 100점 만점을 받으면 명예로운 그린 푸드마스터 상장이 수여됩니다.`;
+                certBox.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-intro').classList.remove('hidden');
+        }
+
+
+        // ================= BOARD FUNCTIONALITY =================
+        function toggleWriteForm() {
+            const form = document.getElementById('write-form-container');
+            form.classList.toggle('hidden');
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('board-posts-container');
+            container.innerHTML = '';
+
+            state.posts.forEach(post => {
+                const isLiked = post.liked;
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl border border-slate-100 hover:border-emerald-100 transition shadow-sm space-y-3";
+                
+                // Set badge styling based on category
+                let categoryBadge = "";
+                if (post.category === "저탄소식단") {
+                    categoryBadge = `<span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded-full">🌱 저탄소 식단</span>`;
+                } else if (post.category === "잔반아이디어") {
+                    categoryBadge = `<span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded-full">🗑️ 잔반 아이디어</span>`;
+                } else {
+                    categoryBadge = `<span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2 py-0.5 rounded-full">💡 기타 선도학교</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800 text-sm">${post.writer}</span>
+                            <span class="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">${post.role}</span>
+                        </div>
+                        <span class="text-xs text-slate-400">${post.date}</span>
+                    </div>
+                    <div class="space-y-1">
+                        <div>${categoryBadge}</div>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">${post.content}</p>
+                    </div>
+                    <div class="flex justify-end pt-2 border-t border-slate-50">
+                        <button onclick="toggleLike(${post.id})" class="flex items-center gap-1 text-xs font-bold transition ${isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-slate-600'}">
+                            <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i> 공감 ${post.likes}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function submitBoardPost() {
+            const writer = document.getElementById('board-writer').value.trim();
+            const category = document.getElementById('board-category').value;
+            const content = document.getElementById('board-content').value.trim();
+
+            if (!writer || !content) {
+                showToast("닉네임과 의견 내용을 모두 채워주세요!");
+                return;
+            }
+
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+
+            const newPost = {
+                id: Date.now(),
+                writer: writer,
+                role: "학생/참여자",
+                category: category,
+                content: content,
+                date: dateStr,
+                likes: 0,
+                liked: false
+            };
+
+            state.posts.unshift(newPost);
+            
+            // Clear inputs
+            document.getElementById('board-writer').value = '';
+            document.getElementById('board-content').value = '';
+            
+            toggleWriteForm();
+            renderBoard();
+            showToast("소중한 의견이 게시판에 등록되었습니다.");
+        }
+
+        function toggleLike(postId) {
+            const post = state.posts.find(p => p.id === postId);
+            if (post) {
+                if (post.liked) {
+                    post.likes -= 1;
+                    post.liked = false;
+                } else {
+                    post.likes += 1;
+                    post.liked = true;
+                    showToast("의견에 공감하셨습니다! ❤️");
+                }
+                renderBoard();
+            }
+        }
+    </script>
+</body>
+</html>
